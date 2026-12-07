@@ -1,0 +1,4 @@
+run seedtest_A_7: obs_dim=155 mode=shared mappo=False envs=8 workers=0 stage=A
+logs: /Users/arfatulislamasif/Downloads/Multi Agent reinforcement learning/logs/seedtest_A_7
+checkpoints: /Users/arfatulislamasif/Downloads/Multi Agent reinforcement learning/checkpoints/seedtest_A_7
+upd     1 steps      2048 stage A act   1.0 trips    0 succ   –   (win 0.00) to   –   col/trip   –   R   –   thr 0.0 ent 2.20 vl 0.333 kl 0.0019 ev -0.01 fps 1320 t 2s

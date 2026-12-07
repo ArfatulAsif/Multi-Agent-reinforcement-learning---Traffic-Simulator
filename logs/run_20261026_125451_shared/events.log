@@ -1,0 +1,2 @@
+2026-10-26 12:54:52 [update 0] training traffic override: {"spawn_mode": "poisson", "arrival_rate": 0.25} (applies at the final stage)
+2026-10-26 12:55:10 [update 47] curriculum: stage A -> B (success 0.87, collisions/trip 0.000)

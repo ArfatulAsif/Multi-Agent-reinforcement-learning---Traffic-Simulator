@@ -1,0 +1,145 @@
+# =====================================================================
+# Multi-agent RL traffic simulation of a Dhaka-style 4-way junction.
+# Every tunable parameter lives in this file.
+# =====================================================================
+
+seed: 42
+
+# ---------------------------------------------------------------------
+# Environment
+# ---------------------------------------------------------------------
+env:
+  dt: 0.1                    # simulation step (s)
+  road_length: 120.0         # length of each approach road (m)
+  road_width: 12.0           # full road width (m); no lane markings
+  lane_offset: 3.0           # lateral offset of the notional left-hand "lane" used for route paths (m)
+  left_turn_radius: 4.5      # route arc radius for left turns (short turn; clears the kerb even for a bus)
+  right_turn_radius: 8.0     # route arc radius for right turns (passes near the junction centre)
+  timeout_s: 90.0            # vehicle is removed with a penalty after this long
+  lost_distance: 10.0        # removed (timeout penalty) when this far from its route, i.e. on a wrong road; 0 = off
+  episode_steps: 3000        # episode is truncated after this many steps (300 s)
+  max_active: 40             # hard cap on simultaneously active vehicles
+  spawn_mode: poisson        # poisson | fill   (fill = keep exactly max_active vehicles)
+  arrival_rate_per_road: 0.12  # Poisson arrivals per approach road (vehicles / s); ~20-40 active
+  spawn_queue_cap: 8         # max queued spawns per road; extra arrivals are dropped
+  spawn_speed_frac: 0.5      # initial speed as a fraction of the type's max speed
+  spawn_clearance: 1.5       # required free space around a spawning vehicle (m)
+  allow_uturn: false         # allow U-turn routes (exit road == entry road)
+  max_spawns_per_episode: 1000
+  turn_full_speed: 1.5       # below this speed the turn rate scales down linearly to 0 (m/s)
+  rear_axle_frac: 0.1        # vehicles pivot this fraction of their length behind the centre (0.1 lets a bus clear the 12 m junction)
+  exit_margin: 2.0           # success when the centre is this close to the outer end (m)
+  contact_margin: 0.15       # pairs closer than this stay "in contact" (no repeated penalty)
+  gridlock_speed: 0.3        # a vehicle slower than this (m/s) counts as stopped
+  gridlock_time_s: 10.0      # ...for longer than this
+  gridlock_fraction: 0.4     # gridlock if this fraction of active vehicles are stuck
+  gridlock_min_vehicles: 4   # ...and at least this many
+
+# ---------------------------------------------------------------------
+# Vehicle types (Bangladesh mixed traffic). Shares are auto-normalised.
+# ---------------------------------------------------------------------
+vehicles:
+  rickshaw:   {max_speed: 4.0,  length: 2.0,  width: 1.1, accel: 0.8, brake: 2.0, max_turn_rate: 1.2, share: 0.30, color: "#2e9d47"}
+  motorcycle: {max_speed: 13.0, length: 2.0,  width: 0.8, accel: 3.0, brake: 5.0, max_turn_rate: 1.5, share: 0.25, color: "#f28c28"}
+  cng:        {max_speed: 10.0, length: 2.6,  width: 1.4, accel: 1.8, brake: 4.0, max_turn_rate: 1.2, share: 0.15, color: "#39e639"}
+  car:        {max_speed: 14.0, length: 4.5,  width: 1.8, accel: 2.5, brake: 6.0, max_turn_rate: 0.8, share: 0.15, color: "#2f6fdf"}
+  bus:        {max_speed: 11.0, length: 11.0, width: 2.5, accel: 1.0, brake: 4.0, max_turn_rate: 0.4, share: 0.10, color: "#d93025"}
+  truck:      {max_speed: 10.0, length: 8.0,  width: 2.5, accel: 0.7, brake: 3.5, max_turn_rate: 0.4, share: 0.05, color: "#8b5a2b"}
+
+# ---------------------------------------------------------------------
+# Observations (ego-centric, fixed size)
+# ---------------------------------------------------------------------
+observation:
+  k_neighbors: 8
+  neighbor_radius: 30.0
+  n_rays: 12
+  ray_range: 25.0
+  lookahead: [8.0, 20.0, 40.0]  # route points this far ahead (helps steering and braking before turns)
+
+# ---------------------------------------------------------------------
+# Reward weights (all tunable live from the frontend)
+# ---------------------------------------------------------------------
+reward:
+  progress: 1.0              # x (route-distance gained) / (max_speed * dt)
+  time: -0.01                # per step
+  collision: -5.0            # when a new contact starts
+  near_miss: -0.1            # per step with another vehicle within near_miss_dist
+  near_miss_dist: 1.0
+  near_miss_enabled: true
+  offroad: -1.0              # per blocked off-road attempt
+  wrong_side: -0.02          # per step on the right half of a road (left-hand traffic)
+  wrong_side_enabled: false
+  arrival: 10.0
+  timeout: -5.0
+  coop_alpha: 0.0            # + alpha * mean progress reward of all active vehicles
+  smoothness: -0.005         # when the steering direction flips left<->right
+  smoothness_enabled: false
+
+# ---------------------------------------------------------------------
+# Policy network
+# ---------------------------------------------------------------------
+policy:
+  mode: shared               # shared | per_type | shared_heads
+  hidden: [128, 128]
+  mappo: false               # critic also sees a global state summary
+
+# ---------------------------------------------------------------------
+# PPO (parameter-shared IPPO)
+# ---------------------------------------------------------------------
+ppo:
+  lr: 3.0e-4
+  lr_final_frac: 0.1         # linear decay from lr to lr * lr_final_frac over total_env_steps
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip: 0.2
+  epochs: 4
+  minibatch: 2048
+  min_minibatches: 8         # small batches (e.g. stage A, one car) are split into at least this many
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  n_envs: 8
+  rollout_steps: 256         # per environment per rollout
+  total_env_steps: 20000000  # summed over all parallel environments
+  num_workers: 4             # subprocesses that step environments (0 = in-process)
+  obs_clip: 10.0
+
+# ---------------------------------------------------------------------
+# Curriculum (automatic). Each stage starts from the previous weights.
+# ---------------------------------------------------------------------
+curriculum:
+  enabled: true
+  window: 200                # judge the last N completed trips
+  success_threshold: 0.85
+  collision_threshold: 0.3   # collisions per trip
+  min_updates_per_stage: 10
+  stages:
+    - {name: A, max_active: 1,  spawn_mode: fill, mix: {car: 1.0}}
+    - {name: B, max_active: 4,  spawn_mode: fill}
+    - {name: C, max_active: 10, spawn_mode: fill}
+    - {name: D, max_active: 20, spawn_mode: fill, lr_scale: 0.75}
+    - {name: E, max_active: 40, spawn_mode: poisson, lr_scale: 0.5}
+
+# ---------------------------------------------------------------------
+# Trainer process
+# ---------------------------------------------------------------------
+trainer:
+  snapshot_every: 2          # send a policy snapshot to the viewer every N updates
+  checkpoint_every: 25       # write a checkpoint file every N updates
+  log_dir: logs
+  checkpoint_dir: checkpoints
+  torch_threads: 2
+
+# ---------------------------------------------------------------------
+# Live viewer
+# ---------------------------------------------------------------------
+viewer:
+  fps: 20
+  speed: 1.0                 # 0.5, 1, 2, 5, 10
+  policy: baseline           # rl | baseline | random
+  greedy: false              # argmax actions instead of sampling for the RL policy
+  follow_training_stage: true  # viewer traffic follows the curriculum stage while training
+
+server:
+  host: 127.0.0.1
+  port: 8000

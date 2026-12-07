@@ -1,0 +1,1 @@
+2026-10-26 04:47:36 [update 0] training traffic override: {"mix": {"rickshaw": 100, "motorcycle": 78, "cng": 41, "car": 51, "bus": 44, "truck": 77}, "max_active": 60, "spawn_mode": "poisson", "arrival_rate": 0.15416666666666667} (applies at the final stage)

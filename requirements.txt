@@ -1,0 +1,12 @@
+# Python 3.10+
+# Versions in brackets are the ones this project was developed with.
+numpy>=1.26            # [2.5.4]
+torch>=2.1             # [2.14.1]  CPU is enough; a GPU is optional
+pettingzoo>=1.24       # [1.27.0]
+gymnasium>=0.29        # [1.4.0]
+fastapi>=0.110         # [0.162.0]
+uvicorn[standard]>=0.27  # [0.54.0]  includes WebSocket support
+pyyaml>=6.0
+matplotlib>=3.7        # learning-curve plots (scripts/plot_learning_curve.py)
+websockets>=12
+pytest>=7              # tests/

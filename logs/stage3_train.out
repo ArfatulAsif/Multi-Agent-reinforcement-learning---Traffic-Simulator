@@ -1,0 +1,18 @@
+run stage3_single_car: obs_dim=155 mode=shared mappo=False envs=8 workers=0 stage=A
+logs: /Users/arfatulislamasif/Downloads/Multi Agent reinforcement learning/logs/stage3_single_car
+checkpoints: /Users/arfatulislamasif/Downloads/Multi Agent reinforcement learning/checkpoints/stage3_single_car
+upd     1 steps      2048 stage A act   1.0 trips    0 succ   –   (win 0.00) to   –   col/trip   –   R   –   thr 0.0 ent 2.20 vl 0.390 kl 0.0016 ev -0.12 fps 2234 t 1s
+upd    10 steps     20480 stage A act   1.0 trips    2 succ 1.00 (win 0.11) to 0.00 col/trip 0.000 R 180.9 thr 0.6 ent 2.06 vl 0.074 kl 0.0052 ev 0.92 fps 2297 t 9s
+upd    20 steps     40960 stage A act   1.0 trips    4 succ 0.50 (win 0.36) to 0.50 col/trip 0.000 R 117.3 thr 0.6 ent 1.82 vl 0.017 kl 0.0034 ev 0.98 fps 2300 t 18s
+upd    30 steps     61440 stage A act   1.0 trips    4 succ 1.00 (win 0.42) to 0.00 col/trip 0.000 R 185.0 thr 1.2 ent 1.59 vl 0.008 kl 0.0034 ev 0.98 fps 2293 t 27s
+upd    40 steps     81920 stage A act   1.0 trips    4 succ 1.00 (win 0.52) to 0.00 col/trip 0.000 R 183.9 thr 1.2 ent 1.42 vl 0.009 kl 0.0036 ev 0.98 fps 2002 t 38s
+upd    50 steps    102400 stage A act   1.0 trips    9 succ 1.00 (win 0.65) to 0.00 col/trip 0.000 R 182.4 thr 2.6 ent 1.18 vl 0.006 kl 0.0032 ev 0.96 fps 1971 t 48s
+upd    60 steps    122880 stage A act   1.0 trips    8 succ 1.00 (win 0.90) to 0.00 col/trip 0.000 R 182.2 thr 2.3 ent 1.18 vl 0.002 kl 0.0033 ev 0.99 fps 1981 t 58s
+upd    70 steps    143360 stage A act   1.0 trips   11 succ 1.00 (win 0.99) to 0.00 col/trip 0.000 R 183.2 thr 3.2 ent 1.02 vl 0.001 kl 0.0034 ev 0.99 fps 1898 t 68s
+upd    80 steps    163840 stage A act   1.0 trips   10 succ 1.00 (win 1.00) to 0.00 col/trip 0.000 R 184.6 thr 2.9 ent 0.92 vl 0.001 kl 0.0028 ev 1.00 fps 2263 t 78s
+upd    90 steps    184320 stage A act   1.0 trips   11 succ 1.00 (win 1.00) to 0.00 col/trip 0.000 R 184.5 thr 3.2 ent 0.92 vl 0.001 kl 0.0028 ev 1.00 fps 2254 t 87s
+upd   100 steps    204800 stage A act   1.0 trips    9 succ 1.00 (win 1.00) to 0.00 col/trip 0.000 R 184.6 thr 2.6 ent 0.82 vl 0.001 kl 0.0012 ev 0.99 fps 2186 t 96s
+upd   110 steps    225280 stage A act   1.0 trips   14 succ 1.00 (win 1.00) to 0.00 col/trip 0.000 R 184.3 thr 4.1 ent 1.01 vl 0.001 kl 0.0041 ev 0.99 fps 2262 t 105s
+upd   120 steps    245760 stage A act   1.0 trips    8 succ 1.00 (win 0.98) to 0.00 col/trip 0.000 R 182.8 thr 2.3 ent 0.97 vl 0.004 kl 0.0066 ev 0.98 fps 2206 t 114s
+upd   130 steps    266240 stage A act   1.0 trips    8 succ 1.00 (win 0.96) to 0.00 col/trip 0.000 R 180.9 thr 2.3 ent 0.91 vl 0.000 kl 0.0055 ev 1.00 fps 2189 t 123s
+upd   140 steps    286720 stage A act   1.0 trips   10 succ 1.00 (win 0.96) to 0.00 col/trip 0.000 R 185.2 thr 2.9 ent 0.94 vl 0.000 kl 0.0017 ev 1.00 fps 2276 t 133s

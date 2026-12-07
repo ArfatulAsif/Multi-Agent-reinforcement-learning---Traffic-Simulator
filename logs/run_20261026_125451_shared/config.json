@@ -1,0 +1,202 @@
+{
+  "seed": 42,
+  "env": {
+    "dt": 0.1,
+    "road_length": 120.0,
+    "road_width": 12.0,
+    "lane_offset": 3.0,
+    "left_turn_radius": 4.5,
+    "right_turn_radius": 8.0,
+    "timeout_s": 90.0,
+    "lost_distance": 10.0,
+    "episode_steps": 3000,
+    "max_active": 40,
+    "spawn_mode": "poisson",
+    "arrival_rate_per_road": 0.12,
+    "spawn_queue_cap": 8,
+    "spawn_speed_frac": 0.5,
+    "spawn_clearance": 1.5,
+    "allow_uturn": false,
+    "max_spawns_per_episode": 1000,
+    "turn_full_speed": 1.5,
+    "rear_axle_frac": 0.1,
+    "exit_margin": 2.0,
+    "contact_margin": 0.15,
+    "gridlock_speed": 0.3,
+    "gridlock_time_s": 10.0,
+    "gridlock_fraction": 0.4,
+    "gridlock_min_vehicles": 4
+  },
+  "vehicles": {
+    "rickshaw": {
+      "max_speed": 4.0,
+      "length": 2.0,
+      "width": 1.1,
+      "accel": 0.8,
+      "brake": 2.0,
+      "max_turn_rate": 1.2,
+      "share": 0.3,
+      "color": "#2e9d47"
+    },
+    "motorcycle": {
+      "max_speed": 13.0,
+      "length": 2.0,
+      "width": 0.8,
+      "accel": 3.0,
+      "brake": 5.0,
+      "max_turn_rate": 1.5,
+      "share": 0.25,
+      "color": "#f28c28"
+    },
+    "cng": {
+      "max_speed": 10.0,
+      "length": 2.6,
+      "width": 1.4,
+      "accel": 1.8,
+      "brake": 4.0,
+      "max_turn_rate": 1.2,
+      "share": 0.15,
+      "color": "#39e639"
+    },
+    "car": {
+      "max_speed": 14.0,
+      "length": 4.5,
+      "width": 1.8,
+      "accel": 2.5,
+      "brake": 6.0,
+      "max_turn_rate": 0.8,
+      "share": 0.15,
+      "color": "#2f6fdf"
+    },
+    "bus": {
+      "max_speed": 11.0,
+      "length": 11.0,
+      "width": 2.5,
+      "accel": 1.0,
+      "brake": 4.0,
+      "max_turn_rate": 0.4,
+      "share": 0.1,
+      "color": "#d93025"
+    },
+    "truck": {
+      "max_speed": 10.0,
+      "length": 8.0,
+      "width": 2.5,
+      "accel": 0.7,
+      "brake": 3.5,
+      "max_turn_rate": 0.4,
+      "share": 0.05,
+      "color": "#8b5a2b"
+    }
+  },
+  "observation": {
+    "k_neighbors": 8,
+    "neighbor_radius": 30.0,
+    "n_rays": 12,
+    "ray_range": 25.0,
+    "lookahead": [
+      8.0,
+      20.0,
+      40.0
+    ]
+  },
+  "reward": {
+    "progress": 1.0,
+    "time": -0.01,
+    "collision": -5.0,
+    "near_miss": -0.1,
+    "near_miss_dist": 1.0,
+    "near_miss_enabled": true,
+    "offroad": -1.0,
+    "wrong_side": -0.02,
+    "wrong_side_enabled": false,
+    "arrival": 10.0,
+    "timeout": -5.0,
+    "coop_alpha": 0.0,
+    "smoothness": -0.005,
+    "smoothness_enabled": false
+  },
+  "policy": {
+    "mode": "shared",
+    "hidden": [
+      128,
+      128
+    ],
+    "mappo": false
+  },
+  "ppo": {
+    "lr": 0.0003,
+    "lr_final_frac": 0.1,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "epochs": 4,
+    "minibatch": 2048,
+    "min_minibatches": 8,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "n_envs": 8,
+    "rollout_steps": 256,
+    "total_env_steps": 20000000,
+    "num_workers": 4,
+    "obs_clip": 10.0
+  },
+  "curriculum": {
+    "enabled": true,
+    "window": 200,
+    "success_threshold": 0.85,
+    "collision_threshold": 0.3,
+    "min_updates_per_stage": 10,
+    "stages": [
+      {
+        "name": "A",
+        "max_active": 1,
+        "spawn_mode": "fill",
+        "mix": {
+          "car": 1.0
+        }
+      },
+      {
+        "name": "B",
+        "max_active": 4,
+        "spawn_mode": "fill"
+      },
+      {
+        "name": "C",
+        "max_active": 10,
+        "spawn_mode": "fill"
+      },
+      {
+        "name": "D",
+        "max_active": 20,
+        "spawn_mode": "fill",
+        "lr_scale": 0.75
+      },
+      {
+        "name": "E",
+        "max_active": 40,
+        "spawn_mode": "poisson",
+        "lr_scale": 0.5
+      }
+    ]
+  },
+  "trainer": {
+    "snapshot_every": 2,
+    "checkpoint_every": 25,
+    "log_dir": "logs",
+    "checkpoint_dir": "checkpoints",
+    "torch_threads": 2
+  },
+  "viewer": {
+    "fps": 20,
+    "speed": 1.0,
+    "policy": "baseline",
+    "greedy": false,
+    "follow_training_stage": true
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8000
+  }
+}

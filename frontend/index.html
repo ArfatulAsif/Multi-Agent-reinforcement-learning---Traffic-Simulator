@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dhaka Junction MARL</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <div>
+        <h1>Dhaka Junction</h1>
+        <p>Multi-agent RL at an uncontrolled 4-way junction</p>
+      </div>
+    </div>
+    <div class="statusbar" id="statusbar">
+      <div class="chip"><span class="k">Stage</span><span class="v" id="st-stage">–</span></div>
+      <div class="chip"><span class="k">Env steps</span><span class="v" id="st-steps">0</span></div>
+      <div class="chip"><span class="k">PPO updates</span><span class="v" id="st-updates">0</span></div>
+      <div class="chip"><span class="k">Viewer policy</span><span class="v" id="st-snapshot">–</span></div>
+      <div class="chip"><span class="k">Active vehicles</span><span class="v" id="st-active">0</span></div>
+      <div class="chip"><span class="k">Sim speed</span><span class="v" id="st-speed">1×</span></div>
+      <div class="chip"><span class="k">Sim time</span><span class="v" id="st-simtime">0 s</span></div>
+      <div class="chip warn hidden" id="st-gridlock"><span class="v">GRIDLOCK</span></div>
+      <div class="chip conn" id="st-conn"><span class="dot"></span><span class="v" id="st-conn-text">connecting…</span></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="view-panel">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="sim"></canvas>
+        <div class="reconnect hidden" id="reconnect">Connection lost — reconnecting…</div>
+        <div class="tooltip hidden" id="tooltip"></div>
+        <div class="view-tools">
+          <button class="tool" id="btn-fit" title="Show the whole junction">Fit</button>
+          <button class="tool" id="btn-zoom-junction" title="Zoom to the junction centre">Centre</button>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="view-footer">
+        <div class="overlays">
+          <label><input type="checkbox" id="ov-routes"> Routes</label>
+          <label><input type="checkbox" id="ov-rays" checked> Rays (click a vehicle)</label>
+          <label><input type="checkbox" id="ov-heat"> Congestion heatmap</label>
+        </div>
+        <div class="viewer-stats" id="viewer-stats"></div>
+      </div>
+    </section>
+
+    <aside class="controls">
+      <div class="card">
+        <h2>Training</h2>
+        <div class="btn-row">
+          <button id="btn-train-start" class="primary">Start</button>
+          <button id="btn-train-pause">Pause</button>
+          <button id="btn-train-reset" class="danger">Reset</button>
+        </div>
+        <p class="muted small" id="train-msg">Trainer idle.</p>
+        <div class="field">
+          <label for="policy-mode">Policy mode</label>
+          <select id="policy-mode">
+            <option value="shared">Shared (IPPO, one network)</option>
+            <option value="per_type">Per-type networks (6)</option>
+            <option value="shared_heads">Shared body, type heads</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="mappo"> MAPPO critic (global state)</label>
+        <label class="check"><input type="checkbox" id="curriculum" checked> Automatic curriculum</label>
+      </div>
+
+      <div class="card">
+        <h2>Viewer</h2>
+        <div class="field">
+          <label>Speed</label>
+          <div class="seg" id="speed-seg"></div>
+        </div>
+        <div class="field">
+          <label for="viewer-policy">Drivers</label>
+          <select id="viewer-policy">
+            <option value="rl">Latest RL policy</option>
+            <option value="baseline">Rule-based baseline</option>
+            <option value="random">Random</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="greedy"> Greedy actions (no sampling)</label>
+        <label class="check"><input type="checkbox" id="follow-stage" checked> Traffic follows training stage</label>
+        <div class="btn-row">
+          <button id="btn-viewer-pause">Pause viewer</button>
+          <button id="btn-viewer-reset">Reset viewer</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Traffic</h2>
+        <div class="field">
+          <label for="arrival">Arrivals <span class="val" id="arrival-val"></span></label>
+          <input type="range" id="arrival" min="1" max="60" step="1">
+        </div>
+        <div class="field">
+          <label for="maxactive">Max active vehicles <span class="val" id="maxactive-val"></span></label>
+          <input type="range" id="maxactive" min="1" max="60" step="1">
+        </div>
+        <div class="mix" id="mix"></div>
+      </div>
+
+      <div class="card">
+        <h2>Reward weights</h2>
+        <p class="muted small">Apply to training from the next PPO update (logged).</p>
+        <div id="rewards"></div>
+      </div>
+
+      <div class="card">
+        <h2>Checkpoints &amp; data</h2>
+        <div class="btn-row">
+          <button id="btn-save">Save checkpoint</button>
+          <a class="button" id="btn-export" href="/api/metrics.csv" download>Export CSV</a>
+        </div>
+        <div class="field row">
+          <select id="ckpt-list"></select>
+          <button id="btn-load">Load</button>
+        </div>
+        <div class="log" id="event-log"></div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="charts" id="charts">
+    <p class="charts-note">Training metrics, averaged over the last ~150 completed trips (window restarts at each curriculum stage, marked by dashed lines).</p>
+    <div class="chart-card"><h3>Mean episode reward per vehicle</h3><canvas id="ch-reward"></canvas></div>
+    <div class="chart-card"><h3>Throughput (vehicles exited / sim minute)</h3><canvas id="ch-throughput"></canvas></div>
+    <div class="chart-card"><h3>Average travel time by type (s)</h3><canvas id="ch-travel"></canvas></div>
+    <div class="chart-card"><h3>Collisions per trip</h3><canvas id="ch-collisions"></canvas></div>
+    <div class="chart-card"><h3>Success, timeout and wrong-road rate</h3><canvas id="ch-success"></canvas></div>
+    <div class="chart-card"><h3>Reward breakdown per trip</h3><canvas id="ch-breakdown"></canvas></div>
+    <div class="chart-card"><h3>Training health: entropy and value loss</h3><canvas id="ch-health"></canvas></div>
+  </section>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+2026-10-26 21:44:37 [update 21] training traffic override: {"max_active": 60} (applies at the final stage)
+2026-10-26 21:44:41 [update 30] training traffic override: {"spawn_mode": "poisson", "arrival_rate": 0.19166666666666668} (applies at the final stage)
+2026-10-26 21:44:45 [update 39] training traffic override: {"mix": {"rickshaw": 30, "motorcycle": 25, "cng": 15, "car": 15, "bus": 10, "truck": 33}} (applies at the final stage)
+2026-10-26 21:44:48 [update 47] curriculum: stage A -> B (success 0.87, collisions/trip 0.000)
