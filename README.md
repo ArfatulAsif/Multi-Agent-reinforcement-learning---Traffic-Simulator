@@ -11,6 +11,39 @@ background process while a live viewer in the browser shows the latest policy.
 
 ---
 
+## Screenshots
+
+**Full dashboard.** The status bar is at the top, the live junction view on the left, the
+controls on the right and the training charts below. This shot was taken during a PPO run at
+curriculum stage B, with the viewer driven by the latest RL snapshot (`RL v142`).
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+**Junction close-up with the *Routes* overlay.** Rickshaws, motorcycles, CNGs, cars, buses and
+trucks are drawn as true-scale rotated rectangles. Each coloured line is the remaining route of
+one vehicle: left turns, straight paths and right turns all cross the lane-less centre square.
+
+![Junction with route overlay](docs/screenshots/junction_routes.png)
+
+**Selected vehicle: ray sensors and hover tooltip.** Clicking a vehicle shows its 12 ray sensors
+(the distance to the nearest road edge or vehicle). Hovering shows its type, speed, route, time so
+far and total reward.
+
+![Ray sensors and tooltip](docs/screenshots/rays_tooltip.png)
+
+**Congestion heatmap.** Slow vehicles leave heat behind them, so the queues on each approach
+road show up in red.
+
+![Congestion heatmap](docs/screenshots/heatmap.png)
+
+**Training charts.** These show reward, throughput, travel time per type, collisions,
+success/timeout rates, the reward breakdown and training health. Dashed lines mark curriculum
+stage changes.
+
+![Training charts](docs/screenshots/charts.png)
+
+---
+
 ## 1. Setup
 
 ```bash
